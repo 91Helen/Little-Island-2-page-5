@@ -1,0 +1,2024 @@
+<!doctype html>
+<html>
+    <head>
+        <meta charset=utf8>
+        <meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+        <style>
+            :root {
+                color-scheme: light;
+                box-sizing: border-box;
+                padding-top: env(safe-area-inset-top,0px);
+                padding-bottom: env(safe-area-inset-bottom,0px)
+            }
+
+            html {
+                scroll-padding-top: env(safe-area-inset-top,0px)
+            }
+
+            body {
+                margin: 0;
+                padding: 0;
+                font: 14px -apple-system,BlinkMacSystemFont,sans-serif;
+                background: #fff;
+                color: #000
+            }
+
+            img {
+                max-width: 100%
+            }
+
+            [hidden]:not([hidden=until-found i]) {
+                display: none!important
+            }
+        </style>
+    </head>
+    <body>
+        <title>Playground Party</title>
+        <meta name="claude:viewport-fit-sides" content="cover">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;800&display=swap">
+        <style>
+            /* Layout: header with level buttons, one big playground stage, a deck of picture cards below. Single bright look by design. */
+            :root {
+                --page: #d9f1ff;
+                --ink: #1f3350;
+                --line: #1f3350;
+                --card: #fff;
+                --sun: #ffc933;
+                --coral: #ff6b57;
+                --berry: #7a4bd6;
+                --leaf: #3f9a2c;
+                --shadow: #a9c9e0;
+                --display: 'Fredoka','Trebuchet MS',system-ui,sans-serif;
+                --body: 'Nunito',system-ui,sans-serif;
+                color-scheme: light
+            }
+
+            * {
+                box-sizing: border-box
+            }
+
+            body {
+                background: var(--page);
+                color: var(--ink);
+                font-family: var(--body);
+                font-weight: 600;
+                font-size: 15px;
+                margin: 0;
+                padding-block:12px 18px;padding-left: max(16px,env(safe-area-inset-left,0px));
+                padding-right: max(16px,env(safe-area-inset-right,0px))
+            }
+
+            button {
+                font: inherit;
+                color: inherit;
+                cursor: pointer;
+                -webkit-tap-highlight-color: transparent
+            }
+
+            button:focus-visible {
+                outline: 4px solid var(--berry);
+                outline-offset: 2px
+            }
+
+            .wrap {
+                width: min(100%,960px);
+                margin-inline:auto;display: flex;
+                flex-direction: column;
+                gap: 12px
+            }
+
+            header {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px
+            }
+
+            .brand {
+                font-family: var(--display);
+                font-weight: 600;
+                font-size: clamp(22px,4.5vw,32px);
+                color: var(--coral);
+                text-shadow: 0 2px 0 #fff;
+                white-space: nowrap
+            }
+
+            nav {
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap
+            }
+
+            .lv,.tg {
+                background: var(--card);
+                border: 3px solid var(--line);
+                border-radius: 18px;
+                box-shadow: 0 4px 0 var(--shadow);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 1px;
+                padding: 5px 10px;
+                min-width: 62px
+            }
+
+            .lv b {
+                font-family: var(--display);
+                font-size: 13px;
+                color: var(--berry)
+            }
+
+            .lv .em,.tg .em {
+                font-size: 24px;
+                line-height: 1.1
+            }
+
+            .lv small,.tg small {
+                font-size: 11px;
+                font-weight: 800
+            }
+
+            .lv[aria-current="true"] {
+                background: var(--sun);
+                transform: translateY(2px);
+                box-shadow: 0 2px 0 var(--shadow)
+            }
+
+            .tools {
+                display: flex;
+                gap: 8px
+            }
+
+            .tg {
+                position: relative;
+                min-width: 56px
+            }
+
+            .tg.off {
+                opacity: .55
+            }
+
+            .tg.off .em::after {
+                content: "";
+                position: absolute;
+                left: 10px;
+                right: 10px;
+                top: 22px;
+                height: 4px;
+                background: var(--coral);
+                border-radius: 3px;
+                transform: rotate(-35deg)
+            }
+
+            #hint {
+                margin: 0;
+                font-size: 14px;
+                line-height: 1.35
+            }
+
+            #stage {
+                position: relative;
+                width: min(100%,max(320px,calc((100svh - 330px)*1.4286)));
+                margin-inline:auto;border-radius: 26px;
+                overflow: hidden;
+                border: 4px solid #fff;
+                box-shadow: 0 8px 0 var(--shadow);
+                background: #6ccaff;
+                touch-action: manipulation
+            }
+
+            #scene {
+                display: block;
+                width: 100%;
+                height: auto;
+                user-select: none;
+                -webkit-user-select: none
+            }
+
+            #fx {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                pointer-events: none
+            }
+
+            #caption {
+                position: absolute;
+                left: 50%;
+                top: 8px;
+                transform: translateX(-50%) scale(.9);
+                max-width: 92%;
+                display: flex;
+                gap: 8px;
+                align-items: center;
+                background: #fff;
+                border: 3px solid var(--line);
+                border-radius: 999px;
+                padding: 5px 16px;
+                font-family: var(--display);
+                font-weight: 600;
+                font-size: clamp(16px,3.4vw,28px);
+                opacity: 0;
+                transition: opacity .2s,transform .2s;
+                pointer-events: none;
+                text-align: center;
+                line-height: 1.15
+            }
+
+            #caption.on {
+                opacity: 1;
+                transform: translateX(-50%) scale(1)
+            }
+
+            #stars {
+                position: absolute;
+                right: 10px;
+                top: 10px;
+                display: none;
+                gap: 2px;
+                background: #ffffffd9;
+                border-radius: 999px;
+                padding: 2px 10px;
+                font-size: 24px;
+                color: #cdd6df
+            }
+
+            #stars.on {
+                display: flex
+            }
+
+            #stars .s.on {
+                color: var(--sun);
+                text-shadow: 0 1px 0 #b58900
+            }
+
+            #start {
+                position: absolute;
+                inset: 0;
+                display: grid;
+                place-items: center;
+                background: #ffffff66;
+                backdrop-filter: blur(3px)
+            }
+
+            #start button {
+                font-family: var(--display);
+                font-weight: 600;
+                font-size: clamp(24px,6vw,44px);
+                background: var(--coral);
+                color: #fff;
+                border: 5px solid #fff;
+                border-radius: 999px;
+                padding: 12px 34px;
+                box-shadow: 0 8px 0 #c9402f;
+                animation: pulse 1.2s ease-in-out infinite
+            }
+
+            @keyframes pulse {
+                50% {
+                    transform: scale(1.07)
+                }
+            }
+
+            .deck {
+                display: grid;
+                grid-template-columns: repeat(auto-fill,minmax(128px,1fr));
+                gap: 10px
+            }
+
+            .deck.locked {
+                pointer-events: none;
+                opacity: .6
+            }
+
+            .card {
+                background: var(--card);
+                border: 3px solid var(--line);
+                border-radius: 22px;
+                box-shadow: 0 5px 0 var(--shadow);
+                padding: 8px 6px;
+                min-height: 92px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 4px;
+                min-width: 0
+            }
+
+            .card:active {
+                transform: translateY(4px);
+                box-shadow: 0 1px 0 var(--shadow)
+            }
+
+            .card .ic {
+                display: flex;
+                gap: 4px;
+                align-items: center;
+                font-size: 34px;
+                line-height: 1
+            }
+
+            .card .e0:not(:only-child) {
+                font-size: 24px
+            }
+
+            .card .tx {
+                font-size: 13px;
+                font-weight: 800;
+                text-align: center;
+                line-height: 1.15;
+                overflow-wrap: anywhere
+            }
+
+            .card.listen {
+                background: var(--sun)
+            }
+
+            .card.right {
+                background: #c8f2b4
+            }
+
+            .card.shake {
+                animation: shake .5s
+            }
+
+            @keyframes shake {
+                20%,60% {
+                    transform: translateX(-8px)
+                }
+
+                40%,80% {
+                    transform: translateX(8px)
+                }
+            }
+
+            footer {
+                text-align: center;
+                font-size: 14px;
+                font-weight: 800
+            }
+
+            /* character animation */
+            .ch {
+                cursor: pointer
+            }
+
+            .running .bob {
+                animation: bobRun .22s ease-in-out infinite
+            }
+
+            .running .legA {
+                animation: legs .22s linear infinite
+            }
+
+            .running .legB {
+                animation: legs .22s linear infinite reverse
+            }
+
+            .climbing .bob {
+                animation: climb .5s ease-in-out infinite
+            }
+
+            .sitting .bob {
+                transform: translateY(5px)
+            }
+
+            .happy .bob {
+                animation: hop .35s ease-out 3
+            }
+
+            @keyframes bobRun {
+                50% {
+                    transform: translateY(-6px)
+                }
+            }
+
+            @keyframes legs {
+                0%,100% {
+                    transform: translateX(-5px)
+                }
+
+                50% {
+                    transform: translateX(6px)
+                }
+            }
+
+            @keyframes climb {
+                50% {
+                    transform: translate(3px,-3px)
+                }
+            }
+
+            @keyframes hop {
+                40% {
+                    transform: translateY(-14px)
+                }
+            }
+
+            .tail {
+                transform-box: fill-box;
+                transform-origin: 90% 95%;
+                animation: wag 1.6s ease-in-out infinite
+            }
+
+            .running .tail {
+                animation-duration: .3s
+            }
+
+            @keyframes wag {
+                50% {
+                    transform: rotate(9deg)
+                }
+            }
+
+            .mtail {
+                transform-box: fill-box;
+                transform-origin: 100% 50%;
+                animation: wag 1.1s ease-in-out infinite
+            }
+
+            .eye {
+                transform-box: fill-box;
+                transform-origin: center;
+                animation: blink 4s infinite
+            }
+
+            @keyframes blink {
+                0%,95%,100% {
+                    transform: scaleY(1)
+                }
+
+                97% {
+                    transform: scaleY(.1)
+                }
+            }
+
+            .duckTop {
+                transform-box: fill-box;
+                transform-origin: 50% 100%;
+                animation: rock 2.6s ease-in-out infinite
+            }
+
+            .spring {
+                transform-box: fill-box;
+                transform-origin: 50% 100%;
+                animation: sproing 2.6s ease-in-out infinite
+            }
+
+            .quack .duckTop {
+                animation-duration: .35s
+            }
+
+            .quack .spring {
+                animation-duration: .35s
+            }
+
+            @keyframes rock {
+                0%,100% {
+                    transform: rotate(-5deg)
+                }
+
+                50% {
+                    transform: rotate(5deg)
+                }
+            }
+
+            @keyframes sproing {
+                50% {
+                    transform: scaleY(.9)
+                }
+            }
+
+            .rays {
+                transform-box: fill-box;
+                transform-origin: center;
+                animation: spin 40s linear infinite
+            }
+
+            @keyframes spin {
+                to {
+                    transform: rotate(360deg)
+                }
+            }
+
+            .flap {
+                transform-box: fill-box;
+                transform-origin: 50% 50%;
+                animation: flap .25s ease-in-out infinite alternate
+            }
+
+            @keyframes flap {
+                to {
+                    transform: scaleX(.3)
+                }
+            }
+
+            .sway {
+                transform-box: fill-box;
+                transform-origin: 50% 100%;
+                animation: swayy 3s ease-in-out infinite
+            }
+
+            @keyframes swayy {
+                50% {
+                    transform: rotate(6deg)
+                }
+            }
+
+            @media (prefers-reduced-motion:reduce) {
+                .rays,.sway,.flap {
+                    animation: none
+                }
+            }
+
+            @media (max-width: 520px) {
+                .brand {
+                    width:100%;
+                    text-align: center
+                }
+
+                header {
+                    justify-content: center
+                }
+            }
+        </style>
+        <div class="wrap">
+            <header>
+                <div class="brand">🐿️ Playground Party</div>
+                <nav id="levels" aria-label="Уровни">
+                    <button class="lv" data-lv="1" aria-label="Уровень 1: слова">
+                        <b>1</b>
+                        <span class="em">🔤</span>
+                        <small>Слова</small>
+                    </button>
+                    <button class="lv" data-lv="2" aria-label="Уровень 2: белка">
+                        <b>2</b>
+                        <span class="em">🐿️</span>
+                        <small>Белка</small>
+                    </button>
+                    <button class="lv" data-lv="3" aria-label="Уровень 3: мыши">
+                        <b>3</b>
+                        <span class="em">🐭</span>
+                        <small>Мыши</small>
+                    </button>
+                    <button class="lv" data-lv="4" aria-label="Уровень 4: слушай и выбери">
+                        <b>4</b>
+                        <span class="em">🎯</span>
+                        <small>Игра</small>
+                    </button>
+                </nav>
+                <div class="tools">
+                    <button class="tg" id="tFx" aria-pressed="true" aria-label="Звуки">
+                        <span class="em">🔔</span>
+                        <small>Звуки</small>
+                    </button>
+                    <button class="tg" id="tVoice" aria-pressed="true" aria-label="Голос">
+                        <span class="em">🗣️</span>
+                        <small>Голос</small>
+                    </button>
+                    <button class="tg" id="tMusic" aria-pressed="true" aria-label="Музыка">
+                        <span class="em">🎵</span>
+                        <small>Музыка</small>
+                    </button>
+                </div>
+            </header>
+            <p id="hint"></p>
+            <div id="stage">
+                <svg id="scene" viewBox="0 0 800 560" role="img" aria-label="Игровая площадка: качели, горка, карусель, белка, мышки и утка">
+                    <defs>
+                        <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0" stop-color="#6ccaff"/>
+                            <stop offset="1" stop-color="#dff4ff"/>
+                        </linearGradient>
+                        <linearGradient id="grassG" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0" stop-color="#8bd44f"/>
+                            <stop offset="1" stop-color="#5fb338"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="800" height="560" fill="url(#skyG)"/>
+                    <g id="sun">
+                        <g class="rays" id="rays" stroke="#ffd23f" stroke-width="6" stroke-linecap="round"></g>
+                        <circle cx="90" cy="75" r="34" fill="#ffd23f"/>
+                    </g>
+                    <g id="clouds" fill="#fff">
+                        <g transform="translate(0 70)">
+                            <g class="cl">
+                                <ellipse rx="46" ry="18"/>
+                                <circle cx="-18" cy="-12" r="18"/>
+                                <circle cx="10" cy="-20" r="22"/>
+                                <circle cx="34" cy="-8" r="15"/>
+                            </g>
+                        </g>
+                        <g transform="translate(0 130)">
+                            <g class="cl">
+                                <ellipse rx="36" ry="14"/>
+                                <circle cx="-12" cy="-10" r="14"/>
+                                <circle cx="10" cy="-16" r="17"/>
+                            </g>
+                        </g>
+                        <g transform="translate(0 40)">
+                            <g class="cl">
+                                <ellipse rx="30" ry="12"/>
+                                <circle cx="-8" cy="-9" r="12"/>
+                                <circle cx="12" cy="-12" r="14"/>
+                            </g>
+                        </g>
+                    </g>
+                    <g id="hillsFar">
+                        <path d="M-60 270 Q100 170 300 235 T640 215 T860 255 V420 H-60Z" fill="#7ccb48"/>
+                        <rect x="383" y="205" width="6" height="22" fill="#8a5a2b"/>
+                        <ellipse cx="386" cy="200" rx="18" ry="16" fill="#3f9a2c"/>
+                        <rect x="473" y="200" width="6" height="22" fill="#8a5a2b"/>
+                        <ellipse cx="476" cy="194" rx="20" ry="17" fill="#4aa832"/>
+                    </g>
+                    <g id="hillsNear">
+                        <path d="M-60 330 Q180 262 420 318 T860 296 V560 H-60Z" fill="url(#grassG)"/>
+                    </g>
+                    <g id="flowers"></g>
+                    <g id="props">
+                        <g id="slide">
+                            <g id="ladder" stroke-linecap="round" fill="none"></g>
+                            <path d="M640 150 L702 156 L548 398 Q528 416 492 416 L438 416 Q426 408 436 398 L470 392 Z" fill="#fff" stroke="#9fb3c8" stroke-width="3"/>
+                            <path d="M652 158 L692 162 L538 396 Q522 408 496 408 L450 408" fill="none" stroke="#dbe8f4" stroke-width="6" stroke-linecap="round"/>
+                        </g>
+                        <g id="swing">
+                            <g stroke-linecap="round" stroke-width="11">
+                                <line x1="168" y1="112" x2="108" y2="330" stroke="#8a63d2"/>
+                                <line x1="372" y1="100" x2="318" y2="336" stroke="#2f9be8"/>
+                                <line x1="372" y1="100" x2="428" y2="332" stroke="#ff7db8"/>
+                                <line x1="168" y1="112" x2="214" y2="336" stroke="#ffd23f"/>
+                            </g>
+                            <line x1="150" y1="114" x2="392" y2="104" stroke="#a0652a" stroke-width="16" stroke-linecap="round"/>
+                            <g fill="#d9352b">
+                                <ellipse cx="108" cy="332" rx="12" ry="5"/>
+                                <ellipse cx="214" cy="338" rx="12" ry="5"/>
+                                <ellipse cx="318" cy="338" rx="12" ry="5"/>
+                                <ellipse cx="428" cy="334" rx="12" ry="5"/>
+                            </g>
+                            <g id="swingG">
+                                <g stroke="#8f99a5" stroke-width="3" stroke-dasharray="6 3">
+                                    <line x1="268" y1="118" x2="222" y2="278"/>
+                                    <line x1="268" y1="118" x2="314" y2="278"/>
+                                    <line x1="268" y1="118" x2="268" y2="290"/>
+                                </g>
+                                <ellipse cx="268" cy="292" rx="58" ry="30" fill="#fff" stroke="#2b2b2b" stroke-width="4"/>
+                                <g id="tread" stroke="#2b2b2b" stroke-width="2.5"></g>
+                                <ellipse cx="268" cy="288" rx="34" ry="13" fill="#6fbf3a" stroke="#2b2b2b" stroke-width="3"/>
+                            </g>
+                        </g>
+                        <g id="merry"></g>
+                        <g id="duck" transform="translate(610 500)">
+                            <ellipse cx="0" cy="2" rx="42" ry="9" fill="#00000026"/>
+                            <g class="spring">
+                                <path d="M-14 -4 L14 -14 L-14 -24 L14 -34 L-14 -44 L14 -54" fill="none" stroke="#7c8791" stroke-width="6" stroke-linejoin="round"/>
+                            </g>
+                            <ellipse cx="0" cy="-2" rx="34" ry="8" fill="#6d7780"/>
+                            <g class="duckTop">
+                                <ellipse cx="-4" cy="-92" rx="42" ry="32" fill="#fff" stroke="#c7d2dc" stroke-width="3"/>
+                                <path d="M-44 -104 Q-62 -112 -54 -122 Q-40 -116 -36 -104Z" fill="#fff" stroke="#c7d2dc" stroke-width="3"/>
+                                <ellipse cx="-12" cy="-90" rx="22" ry="14" fill="#f39a3c" stroke="#c9741c" stroke-width="2.5"/>
+                                <circle cx="26" cy="-128" r="23" fill="#fff" stroke="#c7d2dc" stroke-width="3"/>
+                                <ellipse cx="54" cy="-122" rx="19" ry="8" fill="#ffb02e" stroke="#c9741c" stroke-width="2.5"/>
+                                <g class="eye">
+                                    <circle cx="30" cy="-135" r="9" fill="#fff" stroke="#333" stroke-width="2"/>
+                                    <circle cx="33" cy="-135" r="4.5" fill="#111"/>
+                                </g>
+                            </g>
+                        </g>
+                    </g>
+                    <g id="hits" fill="transparent" style="cursor:pointer">
+                        <ellipse id="hTyre" cx="268" cy="290" rx="62" ry="36"/>
+                        <path id="hSlide" d="M640 150 L702 156 L548 398 L438 416 L436 398 Z"/>
+                        <ellipse id="hMerry" cx="215" cy="488" rx="142" ry="48"/>
+                        <rect id="hDuck" x="565" y="350" width="100" height="150" rx="30"/>
+                    </g>
+                    <g id="fxLayer"></g>
+                    <g id="actors"></g>
+                    <g id="front"></g>
+                    <g id="butterfly" transform="translate(0 0)">
+                        <g class="bf">
+                            <ellipse class="flap" cx="-6" cy="0" rx="7" ry="5" fill="#ff7db8"/>
+                            <ellipse class="flap" cx="6" cy="0" rx="7" ry="5" fill="#ffd23f"/>
+                        </g>
+                    </g>
+                </svg>
+                <canvas id="fx"></canvas>
+                <div id="caption" aria-live="polite"></div>
+                <div id="stars"></div>
+                <div id="start">
+                    <button id="playBtn" type="button">▶ Play!</button>
+                </div>
+            </div>
+            <section class="deck" id="deck" aria-label="Карточки"></section>
+            <footer>Created by Filatova Elena</footer>
+        </div>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+        <script>
+            ( () => {
+                const $ = s => document.querySelector(s)
+                  , NS = 'http://www.w3.org/2000/svg';
+                const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+                const state = {
+                    level: 1,
+                    busy: false,
+                    started: false,
+                    fx: true,
+                    voice: true,
+                    music: true
+                };
+                const CANCEL = Symbol('cancel');
+                let epoch = 0;
+                const proxies = [];
+                const sleep = ms => {
+                    const e = epoch;
+                    return new Promise( (res, rej) => setTimeout( () => e === epoch ? res() : rej(CANCEL), ms));
+                }
+                ;
+                const tw = (t, v) => {
+                    if (!(t instanceof Element) && !t.el)
+                        proxies.push(t);
+                    return new Promise(res => gsap.to(t, {
+                        ...v,
+                        onComplete: res
+                    }));
+                }
+                ;
+                const rnd = (a, b) => a + Math.random() * (b - a)
+                  , pick = a => a[Math.floor(Math.random() * a.length)];
+                const mk = (tag, attrs, parent) => {
+                    const e = document.createElementNS(NS, tag);
+                    for (const k in attrs)
+                        e.setAttribute(k, attrs[k]);
+                    if (parent)
+                        parent.appendChild(e);
+                    return e;
+                }
+                ;
+
+                /* ---------- AUDIO ---------- */
+                let AC = null;
+                function audio() {
+                    if (!AC) {
+                        try {
+                            AC = new (window.AudioContext || window.webkitAudioContext)();
+                        } catch (e) {}
+                    }
+                    if (AC && AC.state === 'suspended')
+                        AC.resume();
+                    return AC;
+                }
+                function tone(f, d, type='sine', vol=.15, when=0, slide=0, ch='fx') {
+                    if (!state[ch])
+                        return;
+                    const a = audio();
+                    if (!a)
+                        return;
+                    const t = a.currentTime + when
+                      , o = a.createOscillator()
+                      , g = a.createGain();
+                    o.type = type;
+                    o.frequency.setValueAtTime(f, t);
+                    if (slide)
+                        o.frequency.exponentialRampToValueAtTime(Math.max(40, f * slide), t + d);
+                    g.gain.setValueAtTime(.0001, t);
+                    g.gain.exponentialRampToValueAtTime(vol, t + .02);
+                    g.gain.exponentialRampToValueAtTime(.0001, t + d);
+                    o.connect(g);
+                    g.connect(a.destination);
+                    o.start(t);
+                    o.stop(t + d + .05);
+                }
+                const sfx = {
+                    pop: () => tone(660, .12, 'sine', .16, 0, 1.6),
+                    boing: () => tone(220, .3, 'sine', .18, 0, 2.4),
+                    squeak: () => {
+                        tone(1400, .08, 'square', .04);
+                        tone(1800, .1, 'square', .04, .09)
+                    }
+                    ,
+                    quack: () => {
+                        tone(380, .12, 'sawtooth', .07, 0, .7);
+                        tone(330, .14, 'sawtooth', .07, .14, .7)
+                    }
+                    ,
+                    whee: () => tone(1500, .9, 'sine', .1, 0, .25),
+                    oops: () => tone(240, .25, 'sine', .12, 0, .7),
+                    good: () => [523, 659, 784, 1047].forEach( (f, i) => tone(f, .25, 'triangle', .13, i * .09))
+                };
+                const MEL = [523, 659, 784, 659, 587, 523, 587, 659, 784, 880, 784, 659, 587, 523, 587, 659]
+                  , BASS = [131, 131, 196, 175];
+                let mstep = 0;
+                setInterval( () => {
+                    if (!state.started || !state.music)
+                        return;
+                    const i = mstep++;
+                    tone(MEL[i % 16], .3, 'triangle', .03, 0, 0, 'music');
+                    if (i % 4 === 0)
+                        tone(BASS[(i >> 2) % 4], .7, 'sine', .04, 0, 0, 'music');
+                }
+                , 380);
+
+                /* ---------- VOICE ---------- */
+                let voice = null;
+                const hasTTS = 'speechSynthesis' in window;
+                function pickVoice() {
+                    if (!hasTTS)
+                        return;
+                    const v = speechSynthesis.getVoices();
+                    voice = v.find(x => /en[-_]US/i.test(x.lang) && /Samantha|Google|Aria|Jenny|Zira|Female/i.test(x.name)) || v.find(x => /^en/i.test(x.lang)) || null;
+                }
+                if (hasTTS) {
+                    pickVoice();
+                    speechSynthesis.onvoiceschanged = pickVoice;
+                }
+                function speak(text, rate=.8) {
+                    const e = epoch;
+                    return new Promise( (res, rej) => {
+                        const done = ( () => {
+                            let d = 0;
+                            return () => {
+                                if (d++)
+                                    return;
+                                e === epoch ? res() : rej(CANCEL);
+                            }
+                            ;
+                        }
+                        )();
+                        const guard = 1200 + text.length * 90;
+                        if (!state.voice || !hasTTS || !state.started) {
+                            setTimeout(done, guard - 300);
+                            return;
+                        }
+                        speechSynthesis.cancel();
+                        const u = new SpeechSynthesisUtterance(text);
+                        u.lang = 'en-US';
+                        if (voice)
+                            u.voice = voice;
+                        u.rate = rate;
+                        u.pitch = 1.15;
+                        u.onend = done;
+                        u.onerror = done;
+                        speechSynthesis.speak(u);
+                        setTimeout(done, guard + 2500);
+                    }
+                    );
+                }
+                const speakNow = t => speak(t).catch( () => {}
+                );
+
+                /* ---------- STAGE HELPERS ---------- */
+                const stage = $('#stage')
+                  , deck = $('#deck')
+                  , cap = $('#caption')
+                  , fxLayer = $('#fxLayer')
+                  , actorsEl = $('#actors');
+                function caption(t, icon='🗣️') {
+                    cap.innerHTML = `<span>${icon}</span><span>${t}</span>`;
+                    cap.classList.add('on');
+                }
+                const hideCaption = () => cap.classList.remove('on');
+                function ping(x, y, rx=40, ry=40, color='#ffd23f') {
+                    const e = mk('ellipse', {
+                        cx: x,
+                        cy: y,
+                        rx,
+                        ry,
+                        fill: 'none',
+                        stroke: color,
+                        'stroke-width': 7
+                    }, fxLayer);
+                    gsap.fromTo(e, {
+                        attr: {
+                            rx: rx * .35,
+                            ry: ry * .35
+                        },
+                        opacity: 1
+                    }, {
+                        attr: {
+                            rx,
+                            ry
+                        },
+                        opacity: 0,
+                        duration: .7,
+                        ease: 'power2.out',
+                        onComplete: () => e.remove()
+                    });
+                }
+                const fxc = $('#fx')
+                  , fctx = fxc.getContext('2d');
+                let parts = []
+                  , raf = 0;
+                function sizeFx() {
+                    const r = stage.getBoundingClientRect()
+                      , d = Math.min(2, devicePixelRatio || 1);
+                    fxc.width = r.width * d;
+                    fxc.height = r.height * d;
+                }
+                new ResizeObserver(sizeFx).observe(stage);
+                function confetti(n=80) {
+                    sizeFx();
+                    const w = fxc.width
+                      , h = fxc.height
+                      , cols = ['#ff6b57', '#ffc933', '#7a4bd6', '#2f9be8', '#6cc04a', '#ff7db8'];
+                    for (let i = 0; i < n; i++)
+                        parts.push({
+                            x: rnd(0, w),
+                            y: rnd(-h * .3, 0),
+                            vx: rnd(-2, 2),
+                            vy: rnd(2, 6),
+                            s: rnd(8, 18) * (w / 800),
+                            r: rnd(0, 6),
+                            vr: rnd(-.2, .2),
+                            c: pick(cols)
+                        });
+                    if (!raf)
+                        raf = requestAnimationFrame(stepFx);
+                }
+                function stepFx() {
+                    fctx.clearRect(0, 0, fxc.width, fxc.height);
+                    parts.forEach(p => {
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        p.vy += .08;
+                        p.r += p.vr;
+                        fctx.save();
+                        fctx.translate(p.x, p.y);
+                        fctx.rotate(p.r);
+                        fctx.fillStyle = p.c;
+                        fctx.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .66);
+                        fctx.restore();
+                    }
+                    );
+                    parts = parts.filter(p => p.y < fxc.height + 30);
+                    raf = parts.length ? requestAnimationFrame(stepFx) : 0;
+                    if (!raf)
+                        fctx.clearRect(0, 0, fxc.width, fxc.height);
+                }
+
+                /* ---------- SCENERY ---------- */
+                ( () => {
+                    const r = $('#rays');
+                    for (let i = 0; i < 12; i++) {
+                        const a = i * Math.PI / 6;
+                        mk('line', {
+                            x1: 90 + Math.cos(a) * 42,
+                            y1: 75 + Math.sin(a) * 42,
+                            x2: 90 + Math.cos(a) * 54,
+                            y2: 75 + Math.sin(a) * 54
+                        }, r);
+                    }
+                    const t = $('#tread');
+                    for (let i = 0; i < 11; i++) {
+                        const a = (15 + i * 15) * Math.PI / 180;
+                        mk('line', {
+                            x1: 268 + Math.cos(a) * 58,
+                            y1: 292 + Math.sin(a) * 30,
+                            x2: 268 + Math.cos(a) * 40,
+                            y2: 290 + Math.sin(a) * 18
+                        }, t);
+                    }
+                    const L = $('#ladder')
+                      , lx = y => 702 - 4 * (y - 150) / 260
+                      , rx = y => 742 + 10 * (y - 150) / 260;
+                    mk('line', {
+                        x1: 702,
+                        y1: 150,
+                        x2: 698,
+                        y2: 410,
+                        stroke: '#ff9a2e',
+                        'stroke-width': 7
+                    }, L);
+                    mk('line', {
+                        x1: 742,
+                        y1: 150,
+                        x2: 752,
+                        y2: 410,
+                        stroke: '#ff9a2e',
+                        'stroke-width': 7
+                    }, L);
+                    for (let y = 185; y <= 395; y += 30)
+                        mk('line', {
+                            x1: lx(y),
+                            y1: y,
+                            x2: rx(y),
+                            y2: y,
+                            stroke: '#ffb347',
+                            'stroke-width': 5
+                        }, L);
+                    mk('path', {
+                        d: 'M702 150 V122 Q702 100 722 100 Q742 100 742 122 V150',
+                        stroke: '#ff9a2e',
+                        'stroke-width': 6
+                    }, L);
+                    const cols = ['#f47fb0', '#e5352b', '#2f8fe8', '#6cc04a', '#ffd23f', '#ff9a2e', '#c9966a', '#9b6fd1']
+                      , R = 142;
+                    const m = $('#merry');
+                    mk('ellipse', {
+                        cx: 215,
+                        cy: 500,
+                        rx: 142,
+                        ry: 47,
+                        fill: '#b24a2a'
+                    }, m);
+                    const sc = mk('g', {
+                        transform: 'translate(215 488) scale(1 .33)'
+                    }, m);
+                    window.__wedge = mk('g', {}, sc);
+                    cols.forEach( (c, i) => {
+                        const a0 = i * Math.PI / 4
+                          , a1 = (i + 1) * Math.PI / 4;
+                        mk('path', {
+                            d: `M0 0 L${R * Math.cos(a0)} ${R * Math.sin(a0)} A${R} ${R} 0 0 1 ${R * Math.cos(a1)} ${R * Math.sin(a1)}Z`,
+                            fill: c,
+                            stroke: '#fff',
+                            'stroke-width': 2,
+                            'vector-effect': 'non-scaling-stroke'
+                        }, window.__wedge);
+                    }
+                    );
+                    mk('ellipse', {
+                        cx: 215,
+                        cy: 488,
+                        rx: 14,
+                        ry: 6,
+                        fill: '#9aa5b1'
+                    }, m);
+                    window.__arches = [0, 1, 2, 3].map( () => {
+                        const g = mk('g', {}, m);
+                        mk('path', {
+                            d: 'M-16 0 V-34 Q-16 -52 0 -52 Q16 -52 16 -34 V0',
+                            fill: 'none',
+                            stroke: '#8f99a5',
+                            'stroke-width': 9,
+                            'stroke-linecap': 'round'
+                        }, g);
+                        mk('path', {
+                            d: 'M-16 0 V-34 Q-16 -52 0 -52 Q16 -52 16 -34 V0',
+                            fill: 'none',
+                            stroke: '#fff',
+                            'stroke-width': 5,
+                            'stroke-linecap': 'round'
+                        }, g);
+                        return g;
+                    }
+                    );
+                    const fl = $('#flowers')
+                      , fr = $('#front')
+                      , fc = ['#fff', '#ffd23f', '#ff7db8', '#ff9a2e'];
+                    for (let i = 0; i < 26; i++) {
+                        const x = rnd(10, 790)
+                          , y = rnd(340, 550)
+                          , g = mk('g', {
+                            transform: `translate(${x} ${y})`
+                        }, fl)
+                          , s = mk('g', {
+                            class: 'sway'
+                        }, g);
+                        mk('line', {
+                            x1: 0,
+                            y1: 0,
+                            x2: 0,
+                            y2: -12,
+                            stroke: '#3f9a2c',
+                            'stroke-width': 2
+                        }, s);
+                        const c = pick(fc);
+                        for (let k = 0; k < 5; k++) {
+                            const a = k * 1.2566;
+                            mk('circle', {
+                                cx: Math.cos(a) * 4,
+                                cy: -14 + Math.sin(a) * 4,
+                                r: 3.2,
+                                fill: c
+                            }, s);
+                        }
+                        mk('circle', {
+                            cx: 0,
+                            cy: -14,
+                            r: 2.2,
+                            fill: '#f39a3c'
+                        }, s);
+                    }
+                    for (let i = 0; i < 22; i++) {
+                        const x = rnd(0, 800)
+                          , y = rnd(480, 556);
+                        mk('path', {
+                            d: `M${x} ${y} q-4 -14 -8 -16 M${x} ${y} q2 -16 0 -20 M${x} ${y} q6 -12 10 -14`,
+                            stroke: '#3f9a2c',
+                            'stroke-width': 3,
+                            fill: 'none',
+                            'stroke-linecap': 'round'
+                        }, fr);
+                    }
+                }
+                )();
+
+                /* ---------- CHARACTERS ---------- */
+                const SQ_SVG = `<ellipse cx="0" cy="2" rx="40" ry="7" fill="#0000002e"/><g class="flip"><g class="bob">
+<path class="tail" d="M-22 -26 C-72 -30 -74 -98 -38 -100 C-12 -102 -18 -70 -8 -52Z" fill="#8a5a2b" stroke="#5a3716" stroke-width="2.5"/>
+<path d="M-56 -58 Q-42 -66 -30 -56 M-58 -78 Q-44 -84 -32 -74" stroke="#5a3716" stroke-width="3" fill="none"/>
+<ellipse class="legB" cx="-16" cy="-6" rx="11" ry="7" fill="#6b4220"/><ellipse cx="0" cy="-28" rx="30" ry="19" fill="#9a6532" stroke="#5a3716" stroke-width="2.5"/>
+<ellipse cx="6" cy="-22" rx="18" ry="11" fill="#f0cf9a"/><ellipse class="legA" cx="18" cy="-6" rx="11" ry="7" fill="#6b4220"/>
+<path d="M20 -58 L17 -78 L33 -64Z" fill="#9a6532" stroke="#5a3716" stroke-width="2.5"/><circle cx="30" cy="-46" r="17" fill="#9a6532" stroke="#5a3716" stroke-width="2.5"/>
+<ellipse cx="40" cy="-40" rx="11" ry="8" fill="#f0cf9a"/><g class="eye"><circle cx="35" cy="-51" r="6.5" fill="#fff" stroke="#333" stroke-width="2"/><circle cx="37" cy="-51" r="3" fill="#111"/></g>
+<ellipse cx="47" cy="-44" rx="3.5" ry="3" fill="#222"/><path d="M38 -36 Q43 -31 47 -37" stroke="#5a3716" stroke-width="2" fill="none"/><rect x="41" y="-35" width="4" height="4" fill="#fff"/>
+<ellipse cx="26" cy="-24" rx="6" ry="9" fill="#6b4220"/></g></g><circle class="hit" cx="0" cy="-45" r="52" fill="transparent"/>`;
+                const MS_SVG = c => `<ellipse cx="0" cy="2" rx="24" ry="5" fill="#0000002e"/><g class="flip"><g class="bob">
+<path class="mtail" d="M-18 -12 C-42 -10 -44 -36 -60 -30" stroke="#e9a7b4" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<ellipse class="legB" cx="-8" cy="-4" rx="6" ry="4" fill="#e9a7b4"/><ellipse cx="0" cy="-14" rx="20" ry="12" fill="${c}" stroke="#6b6b6b" stroke-width="2"/>
+<circle cx="9" cy="-33" r="8.5" fill="${c}" stroke="#6b6b6b" stroke-width="2"/><circle cx="9" cy="-33" r="4.8" fill="#f6b8c6"/>
+<circle cx="18" cy="-21" r="11" fill="${c}" stroke="#6b6b6b" stroke-width="2"/><circle cx="23" cy="-34" r="8.5" fill="${c}" stroke="#6b6b6b" stroke-width="2"/><circle cx="23" cy="-34" r="4.8" fill="#f6b8c6"/>
+<g class="eye"><circle cx="23" cy="-24" r="2.8" fill="#111"/></g><circle cx="30" cy="-19" r="3" fill="#f06c8c"/>
+<path d="M28 -18 l12 -3 M28 -16 l12 2" stroke="#555" stroke-width="1.2"/><ellipse class="legA" cx="10" cy="-4" rx="6" ry="4" fill="#e9a7b4"/></g></g><circle class="hit" cx="0" cy="-22" r="36" fill="transparent"/>`;
+                const actors = [];
+                function makeChar(kind, x, y, dir, svg) {
+                    const el = mk('g', {
+                        class: 'ch'
+                    }, actorsEl);
+                    el.innerHTML = svg;
+                    const c = {
+                        kind,
+                        el,
+                        flip: el.querySelector('.flip'),
+                        x,
+                        y,
+                        sx: x,
+                        sy: y,
+                        sdir: dir,
+                        dir: 1,
+                        st: 'ground'
+                    };
+                    actors.push(c);
+                    face(c, dir * 10);
+                    gsap.set(el, {
+                        x,
+                        y
+                    });
+                    return c;
+                }
+                function face(c, dx) {
+                    if (Math.abs(dx) > 3) {
+                        c.dir = dx > 0 ? 1 : -1;
+                        c.flip.setAttribute('transform', c.dir < 0 ? 'scale(-1 1)' : '');
+                    }
+                }
+                function setPos(c, x, y) {
+                    c.x = x;
+                    c.y = y;
+                    gsap.set(c.el, {
+                        x,
+                        y
+                    });
+                }
+                function sortActors() {
+                    const s = [...actors].sort( (a, b) => a.y - b.y);
+                    if (s.some( (c, i) => actorsEl.children[i] !== c.el))
+                        s.forEach(c => actorsEl.appendChild(c.el));
+                }
+                const SQ = makeChar('sq', 430, 470, 1, SQ_SVG)
+                  , M1 = makeChar('mouse', 640, 430, -1, MS_SVG('#b9bec6'))
+                  , M2 = makeChar('mouse', 700, 456, -1, MS_SVG('#c9ced5'))
+                  , MICE = [M1, M2];
+
+                /* ---------- MOVEMENT ---------- */
+                function moveTo(c, x, y, {speed=380, cls='running'}={}) {
+                    gsap.killTweensOf(c.el);
+                    gsap.set(c.el, {
+                        x: c.x,
+                        y: c.y
+                    });
+                    const dx = x - c.x
+                      , dy = y - c.y
+                      , d = Math.hypot(dx, dy);
+                    if (d < 3) {
+                        setPos(c, x, y);
+                        return Promise.resolve();
+                    }
+                    face(c, dx);
+                    c.el.classList.add(cls);
+                    const p = {
+                        t: 0
+                    }
+                      , x0 = c.x
+                      , y0 = c.y;
+                    return tw(p, {
+                        t: 1,
+                        duration: d / speed,
+                        ease: 'none',
+                        onUpdate() {
+                            setPos(c, x0 + dx * p.t, y0 + dy * p.t);
+                        }
+                    }).then( () => {
+                        c.el.classList.remove(cls);
+                        setPos(c, x, y);
+                        sortActors();
+                    }
+                    );
+                }
+                function arc(c, target, h=40, dur=.5) {
+                    gsap.killTweensOf(c.el);
+                    const T = () => typeof target === 'function' ? target() : target
+                      , x0 = c.x
+                      , y0 = c.y
+                      , p = {
+                        t: 0
+                    };
+                    face(c, T()[0] - x0);
+                    return tw(p, {
+                        t: 1,
+                        duration: dur,
+                        ease: 'none',
+                        onUpdate() {
+                            const [x1,y1] = T();
+                            setPos(c, x0 + (x1 - x0) * p.t, y0 + (y1 - y0) * p.t - 4 * h * p.t * (1 - p.t));
+                        }
+                    }).then( () => {
+                        const [x1,y1] = T();
+                        setPos(c, x1, y1);
+                        sortActors();
+                    }
+                    );
+                }
+                async function hop(c, h=26, n=1) {
+                    gsap.killTweensOf(c.el);
+                    gsap.set(c.el, {
+                        x: c.x,
+                        y: c.y
+                    });
+                    await tw(c.el, {
+                        y: c.y - h,
+                        duration: .18,
+                        ease: 'power2.out',
+                        yoyo: true,
+                        repeat: n * 2 - 1
+                    });
+                    setPos(c, c.x, c.y);
+                }
+                function happy(c) {
+                    c.el.classList.add('happy');
+                    setTimeout( () => c.el.classList.remove('happy'), 1200);
+                }
+
+                /* ---------- RIDES (swing & merry-go-round) ---------- */
+                const swing = {
+                    riders: [],
+                    amp: 3,
+                    ph: 0,
+                    a: 0
+                }
+                  , merry = {
+                    riders: [],
+                    speed: 8,
+                    ang: 0
+                }
+                  , PIV = [268, 118]
+                  , SL = 168
+                  , MC = [215, 488];
+                const swingG = $('#swingG');
+                const swingSeat = sx => {
+                    const a = swing.a * Math.PI / 180;
+                    return [PIV[0] + sx * Math.cos(a) + SL * Math.sin(a), PIV[1] - sx * Math.sin(a) + SL * Math.cos(a)];
+                }
+                ;
+                const merrySeat = ph => {
+                    const f = (ph + merry.ang) * Math.PI / 180;
+                    return [MC[0] + .55 * 142 * Math.cos(f), MC[1] + 2 + .55 * 46 * Math.sin(f)];
+                }
+                ;
+                gsap.ticker.add( (time, dt) => {
+                    const s = Math.min(dt, 50) / 1000;
+                    swing.amp += ((swing.riders.length ? 28 : 3) - swing.amp) * Math.min(1, s * 1.5);
+                    swing.ph += s * 2.4;
+                    swing.a = swing.amp * Math.sin(swing.ph);
+                    swingG.setAttribute('transform', `rotate(${-swing.a} ${PIV[0]} ${PIV[1]})`);
+                    swing.riders.forEach(r => {
+                        const [x,y] = swingSeat(r.sx);
+                        setPos(r.c, x, y);
+                    }
+                    );
+                    merry.speed += ((merry.riders.length ? 150 : 8) - merry.speed) * Math.min(1, s * 1.5);
+                    merry.ang += merry.speed * s;
+                    window.__wedge.setAttribute('transform', `rotate(${merry.ang})`);
+                    window.__arches.forEach( (g, k) => {
+                        const f = (merry.ang + k * 90) * Math.PI / 180;
+                        g.setAttribute('transform', `translate(${MC[0] + .85 * 142 * Math.cos(f)} ${MC[1] + .85 * 46 * Math.sin(f)})`);
+                    }
+                    );
+                    merry.riders.forEach(r => {
+                        const [x,y] = merrySeat(r.ph);
+                        setPos(r.c, x, y);
+                    }
+                    );
+                }
+                );
+
+                /* ---------- ACTIONS ---------- */
+                const SPOT = {
+                    tyre: [312, 418],
+                    merry: [215, 494],
+                    slide: [468, 424],
+                    duck: [540, 492]
+                }
+                  , OFF = [[0, 0], [30, 14]];
+                const A = [675, 160]
+                  , B = [495, 396]
+                  , surf = t => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t];
+                function leave(c) {
+                    swing.riders = swing.riders.filter(r => r.c !== c);
+                    merry.riders = merry.riders.filter(r => r.c !== c);
+                }
+                async function ensureGround(c, i=0) {
+                    if (c.st === 'ground')
+                        return;
+                    const st = c.st;
+                    leave(c);
+                    c.el.classList.remove('sitting');
+                    if (st === 'top') {
+                        await arc(c, [724, 172], 16, .3);
+                        await moveTo(c, 724, 414, {
+                            speed: 170,
+                            cls: 'climbing'
+                        });
+                    } else if (st === 'swing')
+                        await arc(c, [300 + OFF[i][0], 422], 50, .5);
+                    else if (st === 'merry')
+                        await arc(c, [c.x >= 215 ? 375 : 55, 494], 40, .5);
+                    else
+                        await arc(c, [468, 424], 30, .4);
+                    c.st = 'ground';
+                }
+                async function runTo(c, spot, i=0) {
+                    await ensureGround(c, i);
+                    const [x,y] = SPOT[spot];
+                    await moveTo(c, x + OFF[i][0], y + OFF[i][1]);
+                    if (spot === 'duck') {
+                        const d = $('#duck');
+                        d.classList.add('quack');
+                        sfx.quack();
+                        setTimeout( () => d.classList.remove('quack'), 900);
+                        ping(610, 430, 60, 70);
+                    }
+                    if (spot === 'tyre') {
+                        ping(268, 292, 66, 38);
+                        swing.amp = Math.max(swing.amp, 22);
+                        sfx.pop();
+                    }
+                    if (spot === 'merry') {
+                        ping(215, 488, 150, 52);
+                        merry.speed = Math.max(merry.speed, 160);
+                        sfx.pop();
+                    }
+                    if (spot === 'slide') {
+                        ping(570, 280, 70, 110);
+                        sfx.pop();
+                    }
+                    happy(c);
+                }
+                async function sitSwing(c, i=0) {
+                    await ensureGround(c, i);
+                    await moveTo(c, 268 + (c.kind === 'sq' ? 40 : (i ? -40 : 40)), 424);
+                    const sx = c.kind === 'sq' ? 0 : (i ? -18 : 18);
+                    await arc(c, () => swingSeat(sx), 90, .6);
+                    swing.riders.push({
+                        c,
+                        sx
+                    });
+                    c.st = 'swing';
+                    c.el.classList.add('sitting');
+                    sfx.boing();
+                    await sleep(1800);
+                }
+                async function sitMerry(c, i=0) {
+                    await ensureGround(c, i);
+                    await moveTo(c, 215 + (i ? -110 : 110), 512);
+                    const ph = (c.kind === 'sq' ? 20 : i * 180 + 20);
+                    await arc(c, () => merrySeat(ph), 70, .6);
+                    merry.riders.push({
+                        c,
+                        ph
+                    });
+                    c.st = 'merry';
+                    c.el.classList.add('sitting');
+                    sfx.boing();
+                    await sleep(1800);
+                }
+                async function goUp(c, i=0) {
+                    if (c.st === 'top')
+                        return;
+                    await ensureGround(c, i);
+                    await moveTo(c, 724, 414 + i * 14);
+                    await moveTo(c, 724, 168, {
+                        speed: 130,
+                        cls: 'climbing'
+                    });
+                    await arc(c, [708 + i * 24, 154], 14, .35);
+                    face(c, -10);
+                    c.st = 'top';
+                    sfx.pop();
+                    happy(c);
+                    await sleep(500);
+                }
+                async function goDown(c, i=0) {
+                    if (c.st !== 'top')
+                        await goUp(c, i);
+                    await arc(c, A, 8, .35);
+                    c.el.classList.add('sitting');
+                    sfx.whee();
+                    face(c, -10);
+                    const p = {
+                        t: 0
+                    };
+                    await tw(p, {
+                        t: 1,
+                        duration: 1.0,
+                        ease: 'power2.in',
+                        onUpdate() {
+                            const [x,y] = surf(p.t);
+                            setPos(c, x, y);
+                        }
+                    });
+                    c.el.classList.remove('sitting');
+                    await arc(c, [468 + i * 34, 424 + i * 6], 24, .35);
+                    c.st = 'ground';
+                    happy(c);
+                }
+                async function sitSlide(c, i=0) {
+                    await ensureGround(c, i);
+                    await moveTo(c, 468, 424);
+                    const [x,y] = surf(.4 + i * .2);
+                    await moveTo(c, x, y, {
+                        speed: 120,
+                        cls: 'climbing'
+                    });
+                    c.el.classList.add('sitting');
+                    c.st = 'slideSit';
+                    sfx.pop();
+                    await sleep(900);
+                }
+                const ROUTES = [[[110, 520], [700, 480], [160, 440], [430, 510]], [[700, 440], [150, 500], [600, 520], [330, 450]]];
+                async function runAround(c, i=0) {
+                    await ensureGround(c, i);
+                    const r = ROUTES[c.kind === 'sq' ? 0 : i % 2];
+                    for (const [x,y] of r)
+                        await moveTo(c, x, y, {
+                            speed: 520
+                        });
+                    happy(c);
+                }
+                async function wave(c) {
+                    sfx.squeak();
+                    await hop(c, 30, 3);
+                }
+
+                /* ---------- COMMANDS & LESSONS ---------- */
+                const CMDS = [{
+                    id: 'runTyre',
+                    phrase: 'run to the tyre',
+                    ic: ['💨', '🛞'],
+                    act: (c, i) => runTo(c, 'tyre', i)
+                }, {
+                    id: 'runMerry',
+                    phrase: 'run to the merry-go-round',
+                    ic: ['💨', '🎠'],
+                    act: (c, i) => runTo(c, 'merry', i)
+                }, {
+                    id: 'runSlide',
+                    phrase: 'run to the slide',
+                    ic: ['💨', '🛝'],
+                    act: (c, i) => runTo(c, 'slide', i)
+                }, {
+                    id: 'runDuck',
+                    phrase: 'run to the duck',
+                    ic: ['💨', '🦆'],
+                    act: (c, i) => runTo(c, 'duck', i)
+                }, {
+                    id: 'up',
+                    phrase: 'go up the slide',
+                    ic: ['⬆️', '🛝'],
+                    act: goUp
+                }, {
+                    id: 'down',
+                    phrase: 'go down the slide',
+                    ic: ['⬇️', '🛝'],
+                    act: goDown
+                }, {
+                    id: 'sitSwing',
+                    phrase: 'sit on the swing',
+                    ic: ['🪑', '🛞'],
+                    act: sitSwing
+                }, {
+                    id: 'sitMerry',
+                    phrase: 'sit on the merry-go-round',
+                    ic: ['🪑', '🎠'],
+                    act: sitMerry
+                }, {
+                    id: 'sitSlide',
+                    phrase: 'sit on the slide',
+                    ic: ['🪑', '🛝'],
+                    act: sitSlide
+                }];
+                const group = who => who === 'sq' ? [SQ] : MICE;
+                const runGroup = (list, fn) => Promise.all(list.map( (c, i) => sleep(i * 350).then( () => fn(c, i))));
+                const praise = () => speakNow(pick(['Great!', 'Super!', 'Well done!', 'Good job!']));
+                async function perform(cmd, who, quiet=false) {
+                    const text = `${who === 'sq' ? 'Squirrel' : 'Mice'}, ${cmd.phrase}!`;
+                    caption(text);
+                    if (quiet)
+                        await speak('Yes!');
+                    else
+                        await speak(text);
+                    await runGroup(group(who), cmd.act);
+                    sfx.good();
+                    confetti(30);
+                    praise();
+                }
+                async function makeCircle() {
+                    const cx = 400
+                      , cy = 472
+                      , rx = 270
+                      , ry = 56;
+                    const ring = mk('ellipse', {
+                        cx,
+                        cy,
+                        rx,
+                        ry,
+                        fill: 'none',
+                        stroke: '#ff4f9a',
+                        'stroke-width': 7,
+                        pathLength: 1,
+                        'stroke-dasharray': 1,
+                        'stroke-dashoffset': 1,
+                        'stroke-linecap': 'round'
+                    }, fxLayer);
+                    await Promise.all(actors.map(c => ensureGround(c)));
+                    const pos = (k, t) => [cx + rx * Math.cos(t + k * 2.094), cy + ry * Math.sin(t + k * 2.094)];
+                    await Promise.all(actors.map( (c, k) => moveTo(c, ...pos(k, 0), {
+                        speed: 480
+                    })));
+                    gsap.to(ring, {
+                        attr: {
+                            'stroke-dashoffset': 0
+                        },
+                        duration: 3.6,
+                        ease: 'none'
+                    });
+                    const p = {
+                        t: 0
+                    };
+                    actors.forEach(c => c.el.classList.add('running'));
+                    await tw(p, {
+                        t: Math.PI * 2,
+                        duration: 3.6,
+                        ease: 'none',
+                        onUpdate() {
+                            actors.forEach( (c, k) => {
+                                const [x,y] = pos(k, p.t)
+                                  , [x2,y2] = pos(k, p.t + .05);
+                                setPos(c, x, y);
+                                face(c, x2 - x);
+                            }
+                            );
+                            sortActors();
+                        }
+                    });
+                    actors.forEach(c => {
+                        c.el.classList.remove('running');
+                        happy(c);
+                    }
+                    );
+                    sfx.good();
+                    confetti(40);
+                    await sleep(700);
+                    gsap.to(ring, {
+                        opacity: 0,
+                        duration: .5,
+                        onComplete: () => ring.remove()
+                    });
+                }
+                async function showRound() {
+                    for (const [x,y,rx,ry] of [[268, 292, 66, 38], [215, 488, 150, 52], [90, 75, 46, 46], [610, 375, 60, 36]]) {
+                        ping(x, y, rx, ry, '#ff4f9a');
+                        sfx.pop();
+                        await sleep(450);
+                    }
+                }
+                const LESSONS = [{
+                    id: 'circle',
+                    say: 'Make a circle!',
+                    tx: 'make a circle',
+                    ic: ['⭕', '🔄'],
+                    run: makeCircle
+                }, {
+                    id: 'round',
+                    say: 'Round! Round! Round!',
+                    tx: 'round',
+                    ic: ['🔴'],
+                    run: showRound
+                }, {
+                    id: 'tyreRound',
+                    say: 'The tyre is round.',
+                    tx: 'the tyre is round',
+                    ic: ['🛞'],
+                    run: async () => {
+                        swing.amp = 30;
+                        for (let k = 0; k < 3; k++) {
+                            ping(268, 292, 66, 38, '#ff4f9a');
+                            sfx.pop();
+                            await sleep(500);
+                        }
+                    }
+                }, {
+                    id: 'swing',
+                    say: 'Sit on the swing.',
+                    tx: 'sit on the swing',
+                    ic: ['🪑', '🛞'],
+                    run: () => sitSwing(SQ)
+                }, {
+                    id: 'up',
+                    say: 'Go up the slide.',
+                    tx: 'go up the slide',
+                    ic: ['⬆️', '🛝'],
+                    run: () => goUp(SQ)
+                }, {
+                    id: 'down',
+                    say: 'Go down the slide.',
+                    tx: 'go down the slide',
+                    ic: ['⬇️', '🛝'],
+                    run: () => goDown(SQ)
+                }, {
+                    id: 'merry',
+                    say: 'Merry-go-round!',
+                    tx: 'merry-go-round',
+                    ic: ['🎠'],
+                    run: () => sitMerry(SQ)
+                }, {
+                    id: 'squirrel',
+                    say: 'Squirrel!',
+                    tx: 'squirrel',
+                    ic: ['🐿️'],
+                    run: () => wave(SQ)
+                }, {
+                    id: 'sqRun',
+                    say: 'The squirrel is running.',
+                    tx: 'squirrel is running',
+                    ic: ['🐿️', '💨'],
+                    run: () => runAround(SQ)
+                }, {
+                    id: 'miceRun',
+                    say: 'The mice are running.',
+                    tx: 'mice are running',
+                    ic: ['🐭', '💨'],
+                    run: () => runGroup(MICE, runAround)
+                }];
+                async function doLesson(l) {
+                    caption(l.say);
+                    await speak(l.say);
+                    await l.run();
+                    caption(l.say, '👏');
+                    await speak(l.say);
+                    hideCaption();
+                }
+
+                /* ---------- LEVELS & UI ---------- */
+                const HINTS = {
+                    1: 'Уровень 1 · Слова. Нажимайте карточки или предметы на картинке: слушайте и повторяйте вслух.',
+                    2: 'Уровень 2 · Белка. Выберите команду и скажите её вслух вместе с белкой.',
+                    3: 'Уровень 3 · Мыши. Те же команды для двух мышей.',
+                    4: 'Уровень 4 · Слушай и выбери. Послушайте команду и нажмите нужную карточку. Соберите 5 звёзд.'
+                };
+                const cardHTML = (it, text=true, cls='') => `<button class="card ${cls}" type="button" data-id="${it.id}"><span class="ic">${it.ic.map( (e, i) => `<span class="e e${i}">${e}</span>`).join('')}</span>${text ? `<span class="tx">${it.tx || it.phrase}</span>` : ''}</button>`;
+                async function guarded(fn) {
+                    if (state.busy)
+                        return;
+                    const e = epoch;
+                    state.busy = true;
+                    deck.classList.add('locked');
+                    try {
+                        await fn();
+                    } catch (err) {
+                        if (err !== CANCEL)
+                            console.error(err);
+                    } finally {
+                        if (e === epoch) {
+                            state.busy = false;
+                            deck.classList.remove('locked');
+                        }
+                    }
+                }
+                function renderDeck() {
+                    const L = state.level;
+                    if (L === 1)
+                        deck.innerHTML = LESSONS.map(l => cardHTML(l)).join('');
+                    else if (L === 2 || L === 3) {
+                        const extra = {
+                            id: 'run',
+                            phrase: L === 2 ? 'is running' : 'are running',
+                            tx: L === 2 ? 'squirrel is running' : 'mice are running',
+                            ic: [L === 2 ? '🐿️' : '🐭', '💨']
+                        };
+                        deck.innerHTML = CMDS.map(c => cardHTML(c)).join('') + cardHTML(extra);
+                    }
+                }
+                function resetAll() {
+                    epoch++;
+                    actors.forEach(c => gsap.killTweensOf(c.el));
+                    proxies.forEach(p => gsap.killTweensOf(p));
+                    proxies.length = 0;
+                    if (hasTTS)
+                        speechSynthesis.cancel();
+                    swing.riders = [];
+                    merry.riders = [];
+                    actors.forEach(c => {
+                        c.st = 'ground';
+                        c.el.classList.remove('sitting', 'running', 'climbing', 'happy');
+                        setPos(c, c.sx, c.sy);
+                        c.dir = 1;
+                        face(c, c.sdir * 10);
+                    }
+                    );
+                    sortActors();
+                    fxLayer.innerHTML = '';
+                    hideCaption();
+                    state.busy = false;
+                    deck.classList.remove('locked');
+                }
+                function setLevel(n) {
+                    resetAll();
+                    state.level = n;
+                    document.querySelectorAll('.lv').forEach(b => b.setAttribute('aria-current', String(+b.dataset.lv === n)));
+                    $('#hint').textContent = HINTS[n];
+                    $('#stars').classList.toggle('on', n === 4);
+                    if (n === 4)
+                        startL4();
+                    else
+                        renderDeck();
+                }
+                /* level 4: listen and choose */
+                const L4 = {
+                    n: 0,
+                    stars: 0,
+                    cur: null
+                };
+                const renderStars = () => {
+                    $('#stars').innerHTML = [0, 1, 2, 3, 4].map(i => `<span class="s ${i < L4.stars ? 'on' : ''}">★</span>`).join('');
+                }
+                ;
+                function startL4() {
+                    L4.n = 0;
+                    L4.stars = 0;
+                    renderStars();
+                    nextRound();
+                }
+                function nextRound() {
+                    L4.n++;
+                    const who = Math.random() < .5 ? 'sq' : 'mice'
+                      , cmd = pick(CMDS);
+                    const opts = [cmd, ...CMDS.filter(c => c !== cmd).sort( () => Math.random() - .5).slice(0, 2)].sort( () => Math.random() - .5);
+                    L4.cur = {
+                        who,
+                        cmd,
+                        text: `${who === 'sq' ? 'Squirrel' : 'Mice'}, ${cmd.phrase}!`
+                    };
+                    caption(who === 'sq' ? 'Listen! 🐿️' : 'Listen! 🐭', '🎧');
+                    deck.innerHTML = cardHTML({
+                        id: 'again',
+                        ic: ['🔊']
+                    }, false, 'listen') + opts.map(o => cardHTML(o, false)).join('');
+                    speakNow(L4.cur.text);
+                }
+                async function pickL4(id, btn) {
+                    if (state.busy)
+                        return;
+                    if (id === 'again') {
+                        speakNow(L4.cur.text);
+                        return;
+                    }
+                    if (id !== L4.cur.cmd.id) {
+                        btn.classList.add('shake');
+                        sfx.oops();
+                        setTimeout( () => btn.classList.remove('shake'), 600);
+                        speakNow(L4.cur.text);
+                        return;
+                    }
+                    const e = epoch;
+                    L4.stars++;
+                    renderStars();
+                    btn.classList.add('right');
+                    await guarded( () => perform(L4.cur.cmd, L4.cur.who, true));
+                    if (e !== epoch)
+                        return;
+                    if (L4.n >= 5) {
+                        caption('Great job!', '🏆');
+                        confetti(220);
+                        sfx.good();
+                        speakNow('You did it! Great job!');
+                        deck.innerHTML = cardHTML({
+                            id: 'replay',
+                            ic: ['▶️', '🎯']
+                        }, false, 'listen');
+                    } else
+                        nextRound();
+                }
+                deck.addEventListener('click', e => {
+                    const b = e.target.closest('.card');
+                    if (!b || !state.started)
+                        return;
+                    sfx.pop();
+                    const id = b.dataset.id
+                      , L = state.level;
+                    if (L === 1) {
+                        const l = LESSONS.find(x => x.id === id);
+                        if (l)
+                            guarded( () => doLesson(l));
+                    } else if (L === 2 || L === 3) {
+                        const who = L === 2 ? 'sq' : 'mice';
+                        const cmd = id === 'run' ? {
+                            phrase: L === 2 ? 'is running' : 'are running',
+                            act: runAround
+                        } : CMDS.find(x => x.id === id);
+                        if (id === 'run') {
+                            const t = L === 2 ? 'The squirrel is running!' : 'The mice are running!';
+                            guarded(async () => {
+                                caption(t);
+                                await speak(t);
+                                await runGroup(group(who), runAround);
+                                sfx.good();
+                                praise();
+                            }
+                            );
+                        } else if (cmd)
+                            guarded( () => perform(cmd, who));
+                    } else if (id === 'replay')
+                        startL4();
+                    else
+                        pickL4(id, b);
+                }
+                );
+                document.querySelectorAll('.lv').forEach(b => b.addEventListener('click', () => {
+                    sfx.pop();
+                    setLevel(+b.dataset.lv);
+                }
+                ));
+                for (const [id,k] of [['#tFx', 'fx'], ['#tVoice', 'voice'], ['#tMusic', 'music']])
+                    $(id).addEventListener('click', e => {
+                        state[k] = !state[k];
+                        e.currentTarget.classList.toggle('off', !state[k]);
+                        e.currentTarget.setAttribute('aria-pressed', String(state[k]));
+                        if (k === 'voice' && !state.voice && hasTTS)
+                            speechSynthesis.cancel();
+                        if (state[k] && k === 'fx')
+                            sfx.pop();
+                    }
+                    );
+
+                /* ---------- TAP THE SCENE ---------- */
+                function tapWord(text, fn) {
+                    if (!state.started || state.busy)
+                        return;
+                    caption(text, '🔊');
+                    speakNow(text);
+                    fn && fn();
+                    setTimeout( () => {
+                        if (!state.busy)
+                            hideCaption();
+                    }
+                    , 2200);
+                }
+                $('#hTyre').addEventListener('click', () => tapWord('The tyre is round.', () => {
+                    swing.amp = 30;
+                    ping(268, 292, 66, 38, '#ff4f9a');
+                    sfx.pop();
+                }
+                ));
+                $('#hSlide').addEventListener('click', () => tapWord('slide', () => {
+                    ping(570, 280, 70, 110);
+                    sfx.pop();
+                }
+                ));
+                $('#hMerry').addEventListener('click', () => tapWord('merry-go-round', () => {
+                    merry.speed = Math.max(merry.speed, 300);
+                    ping(215, 488, 150, 52);
+                    sfx.pop();
+                }
+                ));
+                $('#hDuck').addEventListener('click', () => tapWord('duck', () => {
+                    const d = $('#duck');
+                    d.classList.add('quack');
+                    sfx.quack();
+                    setTimeout( () => d.classList.remove('quack'), 900);
+                }
+                ));
+                SQ.el.addEventListener('click', () => {
+                    if (SQ.st === 'ground')
+                        tapWord('squirrel', () => {
+                            sfx.squeak();
+                            hop(SQ, 24).catch( () => {}
+                            );
+                        }
+                        );
+                    else
+                        tapWord('squirrel', sfx.squeak);
+                }
+                );
+                MICE.forEach(m => m.el.addEventListener('click', () => tapWord('mouse', () => {
+                    sfx.squeak();
+                    if (m.st === 'ground')
+                        hop(m, 20).catch( () => {}
+                        );
+                }
+                )));
+
+                /* ---------- AMBIENT LIFE ---------- */
+                if (!reduce) {
+                    document.querySelectorAll('.cl').forEach( (c, i) => gsap.fromTo(c, {
+                        x: -120 - i * 150
+                    }, {
+                        x: 960,
+                        duration: 70 + i * 25,
+                        repeat: -1,
+                        ease: 'none',
+                        delay: -i * 20
+                    }));
+                    const bf = $('#butterfly');
+                    const fly = () => gsap.to(bf, {
+                        x: rnd(60, 740),
+                        y: rnd(250, 430),
+                        duration: rnd(2, 4),
+                        ease: 'sine.inOut',
+                        onComplete: fly
+                    });
+                    gsap.set(bf, {
+                        x: 300,
+                        y: 320
+                    });
+                    fly();
+                    try {
+                        gsap.registerPlugin(ScrollTrigger);
+                        gsap.to('#hillsFar', {
+                            y: -14,
+                            ease: 'none',
+                            scrollTrigger: {
+                                trigger: '#stage',
+                                start: 'top bottom',
+                                end: 'bottom top',
+                                scrub: true
+                            }
+                        });
+                    } catch (e) {}
+                    const qx = ['#clouds', '#hillsFar', '#hillsNear'].map( (s, i) => gsap.quickTo(s, 'x', {
+                        duration: .9,
+                        ease: 'power2.out'
+                    }))
+                      , amp = [-8, -14, -22];
+                    stage.addEventListener('pointermove', e => {
+                        const r = stage.getBoundingClientRect()
+                          , nx = (e.clientX - r.left) / r.width - .5;
+                        qx.forEach( (q, i) => q(nx * amp[i]));
+                    }
+                    );
+                    setInterval( () => {
+                        if (!state.started || state.busy)
+                            return;
+                        const c = pick(actors);
+                        if (c.st !== 'ground')
+                            return;
+                        if (Math.random() < .3)
+                            face(c, -c.dir * 10);
+                        gsap.to(c.el, {
+                            y: c.y - 12,
+                            duration: .16,
+                            yoyo: true,
+                            repeat: 1,
+                            ease: 'power1.out'
+                        });
+                    }
+                    , 4500);
+                }
+                $('#playBtn').addEventListener('click', () => {
+                    state.started = true;
+                    audio();
+                    $('#start').remove();
+                    sfx.good();
+                    confetti(50);
+                    setLevel(1);
+                    caption('Hello! Let’s play!', '👋');
+                    speakNow('Hello! Let’s play!');
+                    setTimeout( () => {
+                        if (!state.busy)
+                            hideCaption();
+                    }
+                    , 2500);
+                }
+                );
+                document.querySelectorAll('.lv')[0].setAttribute('aria-current', 'true');
+                $('#hint').textContent = HINTS[1];
+                renderDeck();
+            }
+            )();
+        </script>
+    </body>
+</html>
